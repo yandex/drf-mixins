@@ -21,26 +21,34 @@ msgstr "связанные данные"
 msgid "Retrieve all results at once"
 msgstr "Получить все результаты сразу"
 
+msgctxt "OpenAPI 4xx example"
 msgid "General request error"
 msgstr "Общая ошибка запроса"
 
+msgctxt "OpenAPI 4xx example"
 msgid "Authentication credentials were not provided."
 msgstr "Учетные данные не были предоставлены."
 
+msgctxt "OpenAPI 4xx example"
 msgid "Field errors"
 msgstr "Ошибки полей"
 
+msgctxt "OpenAPI 4xx example"
 msgid "This field is required."
 msgstr "Это поле обязательно."
 
+msgctxt "OpenAPI 4xx example"
 msgid "Date has wrong format."
 msgstr "Неверный формат даты."
 
+msgctxt "OpenAPI 4xx example"
 msgid "Nested object errors"
 msgstr "Ошибки вложенного объекта"
 
+msgctxt "OpenAPI 4xx example"
 msgid "Enter a valid email address."
 msgstr "Введите правильный адрес электронной почты."
 
+msgctxt "OpenAPI 4xx example"
 msgid "Object list errors"
 msgstr "Ошибки списка объектов"
