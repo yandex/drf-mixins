@@ -1,16 +1,52 @@
+import json
 from unittest.mock import Mock, patch
 
 from django.test import SimpleTestCase
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, override
 from jsonschema.exceptions import ValidationError as JSONSchemaValidationError
 from rest_framework import status
 from rest_framework.response import Response
 
+from yandex_drf_mixins import schema
 from yandex_drf_mixins.drf import (
     ValidateDjango4xxResponseMixin,
     assert_django_4xx_response,
     validate_django_4xx_response_decorator,
 )
+
+
+class Django4xxOpenAPIExampleTests(SimpleTestCase):
+    def test_examples_follow_the_active_language(self):
+        with override("ru"):
+            examples = schema.get_django_4xx_error_openapi_examples()
+            self.assertEqual(
+                json.loads(json.dumps(examples)),
+                {
+                    "detail": {
+                        "summary": "Общая ошибка запроса",
+                        "value": {"detail": "Учетные данные не были предоставлены."},
+                    },
+                    "fieldErrors": {
+                        "summary": "Ошибки полей",
+                        "value": {
+                            "name": ["Это поле обязательно."],
+                            "start_date": ["Неверный формат даты."],
+                        },
+                    },
+                    "nestedErrors": {
+                        "summary": "Ошибки вложенного объекта",
+                        "value": {"author": {"email": ["Введите правильный адрес электронной почты."]}},
+                    },
+                    "listErrors": {
+                        "summary": "Ошибки списка объектов",
+                        "value": [{"email": ["Это поле обязательно."]}, {}],
+                    },
+                },
+            )
+            self.assertEqual(schema.DJANGO_4XX_ERROR_OPENAPI_EXAMPLES["detail"]["summary"], "General request error")
+
+        with override("en"):
+            self.assertEqual(schema.get_django_4xx_error_openapi_examples(), schema.DJANGO_4XX_ERROR_OPENAPI_EXAMPLES)
 
 
 class Django4xxResponseSchemaTests(SimpleTestCase):

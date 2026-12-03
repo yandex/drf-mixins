@@ -409,6 +409,20 @@ The public `DJANGO_4XX_ERROR_*` constants are available from
 examples, and references. They are shared by the DRF and ADRF validators rather
 than re-exported from either execution-model namespace.
 
+`DJANGO_4XX_ERROR_OPENAPI_EXAMPLES` always contains the English examples. To
+use translated examples, call `get_django_4xx_error_openapi_examples()` while
+generating the schema. It returns a fresh, JSON-serializable dictionary using
+the active Django language; the package includes Russian translations.
+
+```python
+from django.utils.translation import override
+
+from yandex_drf_mixins.schema import get_django_4xx_error_openapi_examples
+
+with override("ru"):
+    examples = get_django_4xx_error_openapi_examples()
+```
+
 ## Action-specific serializers
 
 ### `ActionSerializerMixin`

@@ -72,6 +72,7 @@ def test_schema_namespace_exports_the_error_response_contract():
         "DJANGO_4XX_ERROR_OPENAPI_SCHEMAS",
         "DJANGO_4XX_ERROR_RESPONSE_COMPONENT_NAME",
         "DJANGO_ERROR_ITEM_COMPONENT_NAME",
+        "get_django_4xx_error_openapi_examples",
     }
 
     assert set(schema.__all__) == expected
