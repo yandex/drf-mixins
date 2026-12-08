@@ -19,6 +19,7 @@ from .mixins import (
 from .pagination import LimitOffsetAllPagination
 
 if TYPE_CHECKING:
+    from .filters import NullsFirstLastOrderingFilter
     from .viewsets import BaseModelViewSet
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     "DeleteProtectedModelMixin",
     "LimitOffsetAllPagination",
     "ListWithAdditionalDataMixin",
+    "NullsFirstLastOrderingFilter",
     "SerializeGetParamsViewMixin",
     "SerializeParamsBaseViewMixin",
     "SerializePostParamsViewMixin",
@@ -40,6 +42,10 @@ __all__ = [
 
 
 def __getattr__(name: str) -> Any:
+    if name == "NullsFirstLastOrderingFilter":
+        from .filters import NullsFirstLastOrderingFilter  # pylint: disable=import-outside-toplevel
+
+        return NullsFirstLastOrderingFilter
     if name == "BaseModelViewSet":
         from .viewsets import BaseModelViewSet  # pylint: disable=import-outside-toplevel
 

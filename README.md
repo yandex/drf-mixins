@@ -580,6 +580,29 @@ The asynchronous `AListWithAdditionalDataMixin` provides
 `await alist_with_additional_data(...)`. Both variants apply
 `filter_queryset()` and keep the queryset lazy until serialization.
 
+## Ordering nullable fields
+
+`NullsFirstLastOrderingFilter` extends DRF's `OrderingFilter`. Append
+`[nulls_first]` or `[nulls_last]` to a field in `ordering_fields` to choose
+where missing values appear in either sort direction.
+
+```python
+from yandex_drf_mixins.drf import BaseModelViewSet, NullsFirstLastOrderingFilter
+
+
+class ProductViewSet(BaseModelViewSet):
+    filter_backends = [NullsFirstLastOrderingFilter]
+    ordering_fields = ("name", ("rating[nulls_last]", "Rating"))
+    ordering = ("-rating", "id")
+```
+
+Both `?ordering=rating,name` and `?ordering=-rating,name` put unrated products
+last and break ties by name. With no valid ordering parameter, the example
+sorts by descending rating and breaks ties by ID. You can also use a suffix
+directly in `ordering`, including on a server-only field. Related paths such as
+`owner__rank[nulls_first]` use the same syntax. Fields without a policy keep
+the database's usual ordering.
+
 ## Pagination
 
 ### `LimitOffsetAllPagination`

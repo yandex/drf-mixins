@@ -14,6 +14,7 @@ def test_drf_namespace_exports_the_supported_contract():
         "DeleteProtectedModelMixin",
         "LimitOffsetAllPagination",
         "ListWithAdditionalDataMixin",
+        "NullsFirstLastOrderingFilter",
         "SerializeGetParamsViewMixin",
         "SerializeParamsBaseViewMixin",
         "SerializePostParamsViewMixin",
