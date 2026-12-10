@@ -85,6 +85,7 @@ target-version = ["py310"]
 [tool.isort]
 profile = "black"
 line_length = 120
+split_on_trailing_comma = true
 known_first_party = ["tests", "yandex_drf_mixins"]
 
 [tool.flake8]
