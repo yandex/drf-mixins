@@ -23,6 +23,9 @@ class UnorderedList(list):
                     return False
                 return not remaining
 
+    def __ne__(self, other: Any) -> bool:
+        return not self == other
+
 
 def num_queries_context(test_case: Any, num_queries: int | None) -> ContextManager:
     if num_queries is None:

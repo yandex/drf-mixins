@@ -80,10 +80,17 @@ def test_schema_namespace_exports_the_error_response_contract():
     assert expected.isdisjoint(drf.__all__)
 
 
-def test_testing_namespace_exports_only_public_test_mixins():
+def test_testing_namespace_exports_public_testing_api():
     from yandex_drf_mixins import testing
 
-    assert set(testing.__all__) == {"GenericRequestMixin", "UrlNameMixin"}
+    assert set(testing.__all__) == {"GenericRequestMixin", "UnorderedList", "UrlNameMixin"}
+
+
+def test_unordered_list_is_exported_from_testing_namespace():
+    from yandex_drf_mixins.base.testing import UnorderedList as InternalUnorderedList
+    from yandex_drf_mixins.testing import UnorderedList
+
+    assert UnorderedList is InternalUnorderedList
 
 
 def test_adrf_pagination_can_be_loaded_while_drf_viewsets_are_initializing():
