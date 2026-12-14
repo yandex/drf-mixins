@@ -680,7 +680,7 @@ The asynchronous base class includes:
 - `AListWithAdditionalDataMixin`;
 - `aget_object()` through `adrf.shortcuts.aget_object_or_404`;
 - `acheck_object_permissions()` with mixed sync/async permission support;
-- `apaginate_queryset()` adapters for asynchronous and regular paginators.
+- `AGetViewQuerysetMixin` and `APaginateQuerysetMixin`.
 
 `get_queryset()` may be synchronous or declared with `async def`; the library
 detects the variant with `iscoroutinefunction`. `filter_queryset()` intentionally
@@ -703,6 +703,33 @@ class StaffOccupationViewSet(ABaseModelViewSet):
 
 Every coroutine method owned by the library has an `a` prefix. Synchronous
 methods are not duplicated in ADRF classes.
+
+### Standalone async queryset and pagination mixins
+
+Use either mixin with an existing ADRF generic view or viewset when you do not
+need the CRUD hooks from `ABaseModelViewSet`. Put the mixins before the ADRF
+base and put `AGetViewQuerysetMixin` before the library's list mixins if you
+also use them.
+
+```python
+from adrf.generics import GenericAPIView
+
+from yandex_drf_mixins.adrf import (
+    AGetViewQuerysetMixin,
+    ALimitOffsetAllPagination,
+    APaginateQuerysetMixin,
+)
+
+
+class StaffOccupationView(AGetViewQuerysetMixin, APaginateQuerysetMixin, GenericAPIView):
+    queryset = StaffOccupation.objects.select_related("direction")
+    pagination_class = ALimitOffsetAllPagination
+```
+
+`await self.aget_view_queryset()` calls a sync or async `get_queryset()`.
+`await self.apaginate_queryset(queryset)` prefers a paginator's
+`apaginate_queryset()` and otherwise delegates to ADRF's handling of regular
+and async `paginate_queryset()`, including disabled pagination.
 
 ## Canonical courses example
 

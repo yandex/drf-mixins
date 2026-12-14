@@ -1,6 +1,6 @@
 # mypy: disable-error-code="no-untyped-def"
 
-from typing import Protocol, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 from adrf.mixins import get_data
 from asgiref.sync import sync_to_async
@@ -18,7 +18,11 @@ from rest_framework.response import Response
 from yandex_drf_mixins.base.exceptions import ProtectedValidationError, RestrictedValidationError
 from yandex_drf_mixins.base.params import AValidatedParamsMixin, GetParamsMixin, PostParamsMixin
 from yandex_drf_mixins.base.protected import format_deletion_error_message
+from yandex_drf_mixins.base.querysets import aget_view_queryset
 from yandex_drf_mixins.base.serializers import ActionSerializerBaseMixin
+
+if TYPE_CHECKING:
+    from rest_framework.generics import GenericAPIView
 
 
 class _AsyncSerializer(Protocol):
@@ -152,6 +156,25 @@ class ASerializeGetParamsViewMixin(GetParamsMixin, ASerializeParamsBaseViewMixin
 
 class ASerializePostParamsViewMixin(PostParamsMixin, ASerializeParamsBaseViewMixin):
     pass
+
+
+class AGetViewQuerysetMixin:
+    """Expose a coroutine that accepts a synchronous or asynchronous get_queryset."""
+
+    async def aget_view_queryset(self) -> QuerySet[models.Model]:
+        return await aget_view_queryset(cast("GenericAPIView", self))
+
+
+class APaginateQuerysetMixin:
+    """Support paginators that expose an explicit asynchronous pagination method."""
+
+    async def apaginate_queryset(
+        self, queryset: QuerySet[models.Model]
+    ) -> list[models.Model] | QuerySet[models.Model] | None:
+        paginator = self.paginator
+        if hasattr(paginator, "apaginate_queryset"):
+            return await paginator.apaginate_queryset(queryset, self.request, view=self)
+        return await super().apaginate_queryset(queryset)
 
 
 class _AGetViewQuerysetMixin:
