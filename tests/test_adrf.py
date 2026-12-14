@@ -2,6 +2,7 @@ import asyncio
 from unittest.mock import patch
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import ProtectedError, RestrictedError
 from django.test import SimpleTestCase
@@ -9,17 +10,23 @@ from django.utils.functional import Promise
 from django.utils.translation import gettext, override
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail, ValidationError
+from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 
 pytest.importorskip("adrf")
 
+from adrf.generics import GenericAPIView  # noqa: E402
+
 from yandex_drf_mixins.adrf import (  # noqa: E402
+    ABaseModelViewSet,
     ACreateWithRetrieveModelMixin,
     ADeleteProtectedModelMixin,
+    AGetViewQuerysetMixin,
     ALimitOffsetAllPagination,
     AListModelMixin,
+    APaginateQuerysetMixin,
     ASerializeGetParamsViewMixin,
     ASerializeParamsBaseViewMixin,
     AUpdateWithRetrieveModelMixin,
@@ -28,6 +35,54 @@ from yandex_drf_mixins.adrf import (  # noqa: E402
 )
 from yandex_drf_mixins.base.exceptions import RestrictedValidationError  # noqa: E402
 from yandex_drf_mixins.base.permissions import acheck_object_permissions  # noqa: E402
+
+
+class ComposedAsyncView(AGetViewQuerysetMixin, APaginateQuerysetMixin, GenericAPIView):
+    pass
+
+
+@pytest.fixture(params=[ComposedAsyncView, ABaseModelViewSet], ids=["standalone", "base-viewset"])
+def async_view(request):
+    view = request.param()
+    view.request = Request(APIRequestFactory().get("/?limit=1&all=true"))
+    return view
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("async_getter", [False, True], ids=["sync", "async"])
+async def test_aget_view_queryset_supports_sync_and_async_getters(async_view, async_getter):
+    queryset = get_user_model().objects.all()
+
+    def get_queryset():
+        return queryset
+
+    async def get_queryset_async():
+        return queryset
+
+    async_view.get_queryset = get_queryset_async if async_getter else get_queryset
+
+    assert await async_view.aget_view_queryset() is queryset
+
+
+class LegacyAsyncLimitOffsetPagination(LimitOffsetPagination):
+    async def paginate_queryset(self, queryset, request, view=None):
+        return super().paginate_queryset(queryset, request, view=view)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("pagination_class", "expected"),
+    [
+        (ALimitOffsetAllPagination, [1, 2]),
+        (LimitOffsetPagination, [1]),
+        (LegacyAsyncLimitOffsetPagination, [1]),
+        (None, None),
+    ],
+)
+async def test_apaginate_queryset_supports_adrf_paginator_styles(async_view, pagination_class, expected):
+    async_view.pagination_class = pagination_class
+
+    assert await async_view.apaginate_queryset([1, 2]) == expected
 
 
 class AsyncSaveSerializer:
@@ -261,13 +316,10 @@ class AsyncQuerysetContractTests(SimpleTestCase):
         class Serializer:
             adata = asyncio.sleep(0, result=[{"id": 1}])
 
-        class View(AListModelMixin):
+        class View(AGetViewQuerysetMixin, AListModelMixin):
             async def get_queryset(self):
                 calls.append("get")
                 return [1]
-
-            async def aget_view_queryset(self):
-                return await self.get_queryset()
 
             def filter_queryset(self, queryset):
                 calls.append("filter")
