@@ -299,6 +299,32 @@ Additional `list_request()` arguments:
 - `only_ids=True`: limit comparison to IDs;
 - `check_order=False`: compare without considering order.
 
+For an unordered response, wrap the expected items in `UnorderedList`. It compares
+items without considering their order:
+
+```python
+from yandex_drf_mixins.testing import UnorderedList
+
+# Compare lists without considering order.
+assert UnorderedList([
+    {"id": 1},
+    {"id": 2},
+]) == [
+    {"id": 2},
+    {"id": 1},
+]
+
+# Disable list_request's default ID order check.
+self.list_request(
+    url=self.get_url(),
+    expected=[
+        {"id": 1},
+        {"id": 2},
+    ],
+    check_order=False,
+)
+```
+
 In synchronous tests, an explicit `num_queries` uses Django's native
 `assertNumQueries()`. The check is unreliable inside an event loop, so it is
 ignored there with a `RuntimeWarning`. Pass `num_queries=None` when SQL budgets

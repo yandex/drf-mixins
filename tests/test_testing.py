@@ -5,7 +5,44 @@ from types import SimpleNamespace
 from django.test import TestCase
 from rest_framework.response import Response
 
-from yandex_drf_mixins.testing import GenericRequestMixin, UrlNameMixin
+from yandex_drf_mixins.testing import (
+    GenericRequestMixin,
+    UnorderedList,
+    UrlNameMixin,
+)
+
+
+class UnorderedListTests(TestCase):
+    def test_matches_lists_with_different_order(self):
+        self.assertEqual(UnorderedList([1, 2, 3]), [3, 1, 2])
+
+    def test_does_not_ignore_duplicate_counts(self):
+        self.assertNotEqual(UnorderedList([1, 1, 2]), [1, 2, 2])
+
+    def test_matches_unhashable_dictionaries(self):
+        self.assertEqual(
+            UnorderedList([{"id": 1}, {"id": 2}]),
+            [{"id": 2}, {"id": 1}],
+        )
+
+    def test_matches_nested_lists(self):
+        self.assertEqual(
+            UnorderedList([[1, 2], [3, 4]]),
+            [[3, 4], [1, 2]],
+        )
+
+    def test_does_not_match_different_dictionaries(self):
+        self.assertNotEqual(
+            UnorderedList([{"id": 1}]),
+            [{"id": 2}],
+        )
+
+    def test_equality_and_inequality_are_consistent(self):
+        unordered = UnorderedList([1, 2])
+        other = [2, 1]
+
+        self.assertEqual(unordered, other)
+        self.assertFalse(unordered != other)
 
 
 class UrlNameContractTests(UrlNameMixin, TestCase):
